@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Фізика 7 клас | Узагальнюючий урок: Механічний прямолінійний рух</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --secondary: #4f46e5;
+    --accent: #0d9488;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --success: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+  }
+  /* Fixed Topbar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    z-index: 1000;
+    padding: 10px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    display: none;
+  }
+  .topbar-inner {
+    max-width: 1050px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; color: var(--primary); font-size: 1rem; }
+  .timer-box {
+    display: flex; align-items: center; gap: 8px;
+    background: #eff6ff; color: var(--primary-dark);
+    padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 1.05rem;
+    border: 1px solid #bfdbfe;
+  }
+  .timer-box.warning { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+  .timer-box.danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+  .violation-badge {
+    font-size: 0.85rem; padding: 4px 10px; border-radius: 999px;
+    background: #f1f5f9; color: var(--muted); font-weight: 600;
+  }
+  .violation-badge.bad { background: #fee2e2; color: var(--danger); }
+  .progress-wrap { max-width: 1050px; margin: 8px auto 0; }
+  .progress-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.4s ease; }
+
+  /* Layout */
+  .container { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  .container.with-topbar { padding-top: 100px; }
+
+  /* Start Card */
+  .start-card {
+    max-width: 650px; margin: 40px auto; background: var(--card);
+    border-radius: 16px; padding: 36px; border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(15,23,42,0.08);
+  }
+  .start-card h1 { font-size: 1.7rem; color: var(--primary-dark); margin-bottom: 8px; line-height: 1.3; }
+  .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 1rem; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+  .form-group input {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 1rem; outline: none; transition: border 0.2s;
+    user-select: text; -webkit-user-select: text;
+  }
+  .form-group input:focus { border-color: var(--primary); }
+  .rules-box {
+    background: #fef9c3; border: 1px solid #fde047; border-radius: 12px;
+    padding: 14px 18px; margin: 20px 0; font-size: 0.92rem; color: #713f12;
+  }
+  .rules-box ul { margin-left: 18px; margin-top: 6px; }
+
+  /* Stage Pills */
+  .stage-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; justify-content: center; }
+  .stage-pill {
+    padding: 7px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+    background: #e2e8f0; color: var(--muted); border: none; cursor: pointer; transition: all 0.2s;
+  }
+  .stage-pill.active { background: var(--primary); color: #fff; }
+  .stage-pill.done { background: #dcfce7; color: #166534; }
+
+  /* Stages & Cards */
+  .stage { display: none; animation: fadeIn 0.3s ease; }
+  .stage.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .card {
+    background: var(--card); border-radius: 16px; padding: 28px;
+    border: 1px solid var(--border); margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+  }
+  h2 { font-size: 1.48rem; color: var(--primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  h3 { font-size: 1.15rem; color: var(--secondary); margin: 18px 0 10px; }
+  p { margin-bottom: 12px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 22px; border-radius: 10px; border: none;
+    font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #0f766e; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: #eff6ff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 8px 14px; font-size: 0.9rem; }
+  .nav-buttons { display: flex; justify-content: space-between; margin-top: 24px; gap: 12px; flex-wrap: wrap; }
+
+  /* Formula & Info */
+  .formula-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 16px 0; }
+  .formula-card { padding: 16px; border-radius: 12px; border-left: 5px solid var(--primary); background: #eff6ff; }
+  .formula-card.indigo { border-color: var(--secondary); background: #eef2ff; }
+  .formula-card.teal { border-color: var(--accent); background: #f0fdfa; }
+  .formula-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+  .formula-math { font-size: 1.18rem; font-weight: 700; font-family: "Cambria Math", Georgia, serif; margin: 6px 0; color: #0f172a; }
+  .formula-desc { font-size: 0.88rem; color: var(--muted); }
+  .info-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .warn-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 16px; margin: 16px 0; }
+
+  table.compare-tbl { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.95rem; }
+  table.compare-tbl th, table.compare-tbl td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+  table.compare-tbl th { background: #eff6ff; color: var(--primary-dark); }
+
+  /* Video links */
+  .video-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; }
+
+  /* Simulator */
+  .sim-controls {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 14px 0;
+  }
+  .sim-controls label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+  .sim-controls input[type="range"] { width: 100%; }
+  canvas.sim-canvas {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    background: #fff; display: block; margin: 12px 0;
+  }
+  .sim-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+  .stat-tile { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .stat-label { font-size: 0.82rem; color: var(--muted); }
+  .stat-val { font-size: 1.2rem; font-weight: 700; color: var(--primary-dark); }
+
+  /* Exercises */
+  .exercise-block { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .ex-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--border); flex-wrap: wrap; }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-input, select.ex-select {
+    padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 0.96rem; user-select: text; -webkit-user-select: text;
+  }
+  .ex-input { width: 110px; }
+  .feedback { margin-top: 10px; font-weight: 600; font-size: 0.94rem; }
+  .feedback.ok { color: var(--success); }
+  .feedback.err { color: var(--danger); }
+
+  /* Quiz */
+  .quiz-q { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .quiz-q p { font-weight: 600; margin-bottom: 10px; }
+  .quiz-option {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer;
+  }
+  .quiz-option:hover { background: #eff6ff; }
+  .quiz-option input { transform: scale(1.15); }
+
+  /* Report */
+  .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 18px 0; }
+  .report-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+  .report-num { font-size: 1.9rem; font-weight: 800; color: var(--primary-dark); }
+  .review-item { padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid var(--danger); background: #fef2f2; font-size: 0.94rem; }
+  .review-item.ok { border-color: var(--success); background: #f0fdf4; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+    display: none; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 16px; padding: 28px; max-width: 440px; width: 100%; text-align: center; }
+  .modal h3 { color: var(--danger); margin-bottom: 10px; }
+
+  @media print {
+    .topbar, .stage-nav, .nav-buttons, .no-print { display: none !important; }
+    .container { padding-top: 10px !important; }
+    .stage { display: none !important; }
+    #stage-6 { display: block !important; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Fixed Topbar -->
+<div class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <div class="brand">Фізика 7 клас • Узагальнюючий урок</div>
+    <div class="violation-badge" id="violationBadge">Порушень: 0</div>
+    <div class="timer-box" id="timerBox">⏱ <span id="timerDisplay">45:00</span></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<!-- Start Screen -->
+<div class="container" id="startScreen">
+  <div class="start-card">
+    <h1>Узагальнюючий урок з теми «Механічний прямолінійний рівномірний та нерівномірний рух»</h1>
+    <p class="subtitle">Фізика, 7 клас • Підручник В. Г. Бар’яхтара, С. О. Довгого • Тривалість: 45 хвилин</p>
+    <div class="form-group">
+      <label for="studentName">Прізвище та ім’я учня:</label>
+      <input type="text" id="studentName" placeholder="Наприклад: Бондаренко Олена">
+    </div>
+    <div class="form-group">
+      <label for="studentClass">Клас:</label>
+      <input type="text" id="studentClass" placeholder="Наприклад: 7-Б">
+    </div>
+    <div class="rules-box">
+      <strong>⚠️ Правила проходження уроку (Анти-чит):</strong>
+      <ul>
+        <li>Копіювання, виділення тексту та права кнопка миші вимкнені.</li>
+        <li>Перемикання вкладок або згортання браузера фіксується у фінальному звіті.</li>
+        <li>Таймер на 45 хвилин запуститься одразу після натискання кнопки нижче.</li>
+        <li>Для перегляду навчальних відео на YouTube передбачено безпечний режим (пауза детектора на 3 хв).</li>
+      </ul>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="startLesson()">Почати урок (45 хв)</button>
+  </div>
+</div>
+
+<!-- Main Lesson Area -->
+<div class="container with-topbar" id="lessonArea" style="display:none;">
+  <div class="stage-nav" id="stageNav">
+    <button class="stage-pill active" onclick="goStage(1)">1. Вступ (3 хв)</button>
+    <button class="stage-pill" onclick="goStage(2)">2. Карта теми (7 хв)</button>
+    <button class="stage-pill" onclick="goStage(3)">3. Симулятор (12 хв)</button>
+    <button class="stage-pill" onclick="goStage(4)">4. Вправи (10 хв)</button>
+    <button class="stage-pill" onclick="goStage(5)">5. Тест (11 хв)</button>
+    <button class="stage-pill" onclick="goStage(6)">6. Звіт (2 хв)</button>
+  </div>
+
+  <!-- STAGE 1 -->
+  <section class="stage active" id="stage-1">
+    <div class="card">
+      <h2>🎯 Етап 1. Вступ та мотивація</h2>
+      <p>Вітаємо, <strong id="greetName"></strong>! Ви завершуєте вивчення великої та дуже важливої теми — <strong>«Механічний прямолінійний рівномірний та нерівномірний рух»</strong>.</p>
+      <p>Сьогодні ви зберете всі знання докупи: пригадаєте ключові терміни й формули, порівняєте два види руху на інтерактивній моделі, розв’яжете комплексні вправи та пройдете підсумковий тест із самоперевіркою.</p>
+      <div class="info-box">
+        <strong>Що ви повторите за ці 45 хвилин:</strong>
+        <ul style="margin-left:20px; margin-top:6px;">
+          <li>Базові поняття: механічний рух, відносність руху, система відліку, траєкторія, шлях (<em>l</em>) та переміщення (<em>s</em>).</li>
+          <li>Формули та графіки <em>l(t)</em> і <em>v(t)</em> для рівномірного й нерівномірного руху.</li>
+          <li>Правила переведення одиниць швидкості (км/год ↔ м/с) та обчислення середньої швидкості.</li>
+        </ul>
+      </div>
+      <div class="nav-buttons">
+        <span></span>
+        <button class="btn btn-primary" onclick="goStage(2)">Далі: Карта теми →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2 -->
+  <section class="stage" id="stage-2">
+    <div class="card">
+      <h2>🗺️ Етап 2. Короткий конспект — «Карта теми»</h2>
+      <p><strong>Механічний рух</strong> — зміна положення тіла (або його частин) у просторі відносно інших тіл з плином часу. Рух є <strong>відносним</strong>: він залежить від обраного <em>тіла відліку</em> та <em>системи відліку</em>.</p>
+
+      <table class="compare-tbl">
+        <thead>
+          <tr><th>Ознака</th><th>Рівномірний прямолінійний рух</th><th>Нерівномірний прямолінійний рух</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Швидкість</strong></td><td>Постійна (<em>v</em> = const)</td><td>Змінюється з часом (<em>v</em> ≠ const)</td></tr>
+          <tr><td><strong>Основна формула</strong></td><td><em>v = l / t</em>, &nbsp; <em>l = v · t</em>, &nbsp; <em>t = l / v</em></td><td><em>v<sub>сер</sub> = l<sub>заг</sub> / t<sub>заг</sub> = (l₁ + l₂) / (t₁ + t₂)</em></td></tr>
+          <tr><td><strong>Графік шляху l(t)</strong></td><td>Пряма похила лінія (більший нахил → більша швидкість)</td><td>Ламана або крива лінія (горизонтальна ділянка → зупинка)</td></tr>
+          <tr><td><strong>Графік швидкості v(t)</strong></td><td>Горизонтальна пряма паралельна осі часу</td><td>Східчаста або похила лінія</td></tr>
+        </tbody>
+      </table>
+
+      <div class="formula-grid">
+        <div class="formula-card">
+          <div class="formula-title">Однакові інтервали часу (t₁ = t₂)</div>
+          <div class="formula-math">v<sub>сер</sub> = (v₁ + v₂) / 2</div>
+          <div class="formula-desc">Середня швидкість дорівнює середньому арифметичному.</div>
+        </div>
+        <div class="formula-card indigo">
+          <div class="formula-title">Однакові ділянки шляху (l₁ = l₂)</div>
+          <div class="formula-math">v<sub>сер</sub> = (2·v₁·v₂) / (v₁ + v₂)</div>
+          <div class="formula-desc">Середнє гармонійне двох швидкостей.</div>
+        </div>
+        <div class="formula-card teal">
+          <div class="formula-title">Переведення одиниць</div>
+          <div class="formula-math">км/год ÷ 3,6 = м/с</div>
+          <div class="formula-desc">Назад: м/с × 3,6 = км/год. Час: хв ÷ 60 = год.</div>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        <strong>📌 Не плутайте!</strong> <em>Траєкторія</em> — це уявна лінія руху; <em>шлях (l)</em> — довжина траєкторії (скалярна величина); <em>переміщення (s)</em> — напрямлений відрізок, що з’єднує початкову та кінцеву точки.
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-outline" onclick="goStage(1)">← Назад</button>
+        <button class="btn btn-primary" onclick="goStage(3)">Далі: Відео та симулятор →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3 -->
+  <section class="stage" id="stage-3">
+    <div class="card">
+      <h2>🎬 Етап 3. Відеоогляд та інтерактивний симулятор порівняння</h2>
+      <p>Корисні відео (відкриються у новій вкладці, анти-чит призупиниться на 3 хвилини):</p>
+      <div class="video-links">
+        <button class="btn btn-outline btn-sm" onclick="openSafeVideo('https://www.youtube.com/results?search_query=рівномірний+і+нерівномірний+рух+фізика+7+клас+Бар%27яхтар')">▶ Рівномірний і нерівномірний рух (Бар’яхтар)</button>
+        <button class="btn btn-outline btn-sm" onclick="openSafeVideo('https://www.youtube.com/results?search_query=узагальнення+теми+механічний+рух+7+клас')">▶ Узагальнення теми «Механічний рух»</button>
+      </div>
+
+      <h3>🧪 Симулятор: Порівняння рівномірного та нерівномірного руху</h3>
+      <p>На одній доріжці одночасно рухаються <strong>Тіло А</strong> (рівномірний рух зі швидкістю <em>v<sub>сер</sub></em>) та <strong>Тіло Б</strong> (нерівномірний рух у 2 етапи). Змініть параметри та натисніть «Запустити»!</p>
+
+      <div class="sim-controls">
+        <div><label>Етап 1 (Тіло Б): v₁ = <span id="lblV1">2</span> м/с</label><input type="range" id="simV1" min="0" max="10" step="1" value="2" oninput="updateSimLabels()"></div>
+        <div><label>Тривалість етапу 1: t₁ = <span id="lblT1">3</span> с</label><input type="range" id="simT1" min="1" max="6" step="1" value="3" oninput="updateSimLabels()"></div>
+        <div><label>Етап 2 (Тіло Б): v₂ = <span id="lblV2">8</span> м/с</label><input type="range" id="simV2" min="0" max="10" step="1" value="8" oninput="updateSimLabels()"></div>
+        <div><label>Тривалість етапу 2: t₂ = <span id="lblT2">3</span> с</label><input type="range" id="simT2" min="1" max="6" step="1" value="3" oninput="updateSimLabels()"></div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn btn-primary btn-sm" onclick="startSimAnim()">▶ Запустити рух</button>
+        <button class="btn btn-outline btn-sm" onclick="resetSimAnim()">↺ Скинути</button>
+      </div>
+
+      <canvas id="trackCanvas" class="sim-canvas" width="880" height="120"></canvas>
+      <canvas id="graphCanvas" class="sim-canvas" width="880" height="220"></canvas>
+
+      <div class="sim-stats">
+        <div class="stat-tile"><div class="stat-label">Загальний шлях l<sub>заг</sub></div><div class="stat-val" id="simL">—</div></div>
+        <div class="stat-tile"><div class="stat-label">Загальний час t<sub>заг</sub></div><div class="stat-val" id="simT">—</div></div>
+        <div class="stat-tile"><div class="stat-label">Середня швидкість v<sub>сер</sub> (Тіло А)</div><div class="stat-val" id="simVavg">—</div></div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-outline" onclick="goStage(2)">← Назад</button>
+        <button class="btn btn-primary" onclick="goStage(4)">Далі: Комплексні вправи →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4 -->
+  <section class="stage" id="stage-4">
+    <div class="card">
+      <h2>🛠️ Етап 4. Різноманітні комплексні вправи</h2>
+
+      <!-- Ex 1 -->
+      <div class="exercise-block">
+        <h3>Вправа 1. Класифікатор руху</h3>
+        <p>Визначте тип руху для кожного прикладу:</p>
+        <div class="ex-row"><span>1. Рух сходинок ескалатора в метро</span>
+          <select id="cl1" class="ex-select"><option value="">— Оберіть —</option><option value="u">Рівномірний</option><option value="n">Нерівномірний</option></select></div>
+        <div class="ex-row"><span>2. Гальмування поїзда перед станцією</span>
+          <select id="cl2" class="ex-select"><option value="">— Оберіть —</option><option value="u">Рівномірний</option><option value="n">Нерівномірний</option></select></div>
+        <div class="ex-row"><span>3. Старт автомобіля на зелений сигнал світлофора</span>
+          <select id="cl3" class="ex-select"><option value="">— Оберіть —</option><option value="u">Рівномірний</option><option value="n">Нерівномірний</option></select></div>
+        <div class="ex-row"><span>4. Політ літака на постійній круїзній швидкості</span>
+          <select id="cl4" class="ex-select"><option value="">— Оберіть —</option><option value="u">Рівномірний</option><option value="n">Нерівномірний</option></select></div>
+        <div class="ex-row"><span>5. Рівномірний рух кінчика секундної стрілки</span>
+          <select id="cl5" class="ex-select"><option value="">— Оберіть —</option><option value="u">Рівномірний</option><option value="n">Нерівномірний</option></select></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="checkEx1()">Перевірити</button>
+        <div class="feedback" id="fbEx1"></div>
+      </div>
+
+      <!-- Ex 2 -->
+      <div class="exercise-block">
+        <h3>Вправа 2. Конвертер і швидка лічба</h3>
+        <div class="ex-row"><span>36 км/год у м/с:</span><span><input type="number" step="0.1" id="cv1" class="ex-input"> м/с</span></div>
+        <div class="ex-row"><span>15 м/с у км/год:</span><span><input type="number" step="0.1" id="cv2" class="ex-input"> км/год</span></div>
+        <div class="ex-row"><span>30 хв у годинах:</span><span><input type="number" step="0.1" id="cv3" class="ex-input"> год</span></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="checkEx2()">Перевірити</button>
+        <div class="feedback" id="fbEx2"></div>
+      </div>
+
+      <!-- Ex 3 -->
+      <div class="exercise-block">
+        <h3>Вправа 3. Аналіз графіка шляху l(t)</h3>
+        <p>Розгляньте графік руху туриста з 3 ділянками та знайдіть потрібні величини:</p>
+        <canvas id="exGraphCanvas" class="sim-canvas" width="760" height="210"></canvas>
+        <div class="ex-row"><span>Скільки годин тривала зупинка?</span><span><input type="number" step="0.5" id="gr1" class="ex-input"> год</span></div>
+        <div class="ex-row"><span>Який загальний шлях пройшов турист?</span><span><input type="number" step="1" id="gr2" class="ex-input"> км</span></div>
+        <div class="ex-row"><span>Яка середня швидкість руху туриста за весь час (4 год)?</span><span><input type="number" step="0.1" id="gr3" class="ex-input"> км/год</span></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="checkEx3()">Перевірити</button>
+        <div class="feedback" id="fbEx3"></div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-outline" onclick="goStage(3)">← Назад</button>
+        <button class="btn btn-primary" onclick="goStage(5)">Далі: Підсумковий тест →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 5 -->
+  <section class="stage" id="stage-5">
+    <div class="card">
+      <h2>📝 Етап 5. Підсумковий тест (8 запитань)</h2>
+      <p>Правильні відповіді та розбір помилок з’являться лише після натискання кнопки «Завершити тест».</p>
+      <div id="quizContainer"></div>
+      <div class="nav-buttons">
+        <button class="btn btn-outline" onclick="goStage(4)">← Назад</button>
+        <button class="btn btn-danger" onclick="finishQuiz()">Завершити тест та отримати звіт</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 6 -->
+  <section class="stage" id="stage-6">
+    <div class="card">
+      <h2>📊 Етап 6. Підсумки, самоперевірка та звіт</h2>
+      <div id="reportHeader" style="margin-bottom:14px; font-size:1.05rem;"></div>
+      <div class="report-grid">
+        <div class="report-item"><div class="stat-label">Оцінка (12-бальна)</div><div class="report-num" id="repGrade">—</div></div>
+        <div class="report-item"><div class="stat-label">Правильних відповідей</div><div class="report-num" id="repCorrect">—</div></div>
+        <div class="report-item"><div class="stat-label">Витрачений час</div><div class="report-num" id="repTime">—</div></div>
+        <div class="report-item"><div class="stat-label">Порушень (перемикань)</div><div class="report-num" id="repViolations">—</div></div>
+      </div>
+      <div class="info-box" id="repTopics"></div>
+      <h3>🔍 Детальна самоперевірка відповідей</h3>
+      <div id="reviewContainer"></div>
+      <div class="nav-buttons no-print">
+        <button class="btn btn-accent" onclick="window.print()">🖨️ Зберегти / Роздрукувати звіт (PDF)</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Violation Modal -->
+<div class="modal-backdrop" id="violationModal">
+  <div class="modal">
+    <h3>⚠️ Попередження анти-читу!</h3>
+    <p>Виявлено перемикання вкладки або згортання вікна браузера. Це порушення зафіксовано та буде відображено у вашому звіті.</p>
+    <p style="font-weight:700; margin-bottom:16px;">Загальна кількість порушень: <span id="modalViolCount">0</span></p>
+    <button class="btn btn-primary" onclick="closeModal()">Повернутися до уроку</button>
+  </div>
+</div>
+
+<script>
+  let totalSeconds = 45 * 60;
+  let elapsedSeconds = 0;
+  let timerInterval = null;
+  let violations = 0;
+  let lessonStarted = false;
+  let safeVideoUntil = 0;
+  let quizFinished = false;
+  let currentStage = 1;
+
+  // Anti-cheat
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if (!lessonStarted) return;
+    const k = e.key.toLowerCase();
+    if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && ['c','v','x','u','s','p'].includes(k))) {
+      e.preventDefault();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!lessonStarted || quizFinished) return;
+    if (document.hidden && Date.now() > safeVideoUntil) {
+      violations++;
+      document.getElementById('violationBadge').textContent = 'Порушень: ' + violations;
+      document.getElementById('violationBadge').classList.add('bad');
+      document.getElementById('modalViolCount').textContent = violations;
+      document.getElementById('violationModal').classList.add('open');
+    }
+  });
+  function closeModal() { document.getElementById('violationModal').classList.remove('open'); }
+  function openSafeVideo(url) {
+    safeVideoUntil = Date.now() + 3 * 60 * 1000;
+    window.open(url, '_blank', 'noopener');
+  }
+
+  function startLesson() {
+    const name = document.getElementById('studentName').value.trim();
+    const cls = document.getElementById('studentClass').value.trim();
+    if (!name || !cls) { alert('Будь ласка, введіть прізвище, ім’я та клас!'); return; }
+    lessonStarted = true;
+    document.getElementById('greetName').textContent = name + ' (' + cls + ')';
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('topbar').style.display = 'block';
+    document.getElementById('lessonArea').style.display = 'block';
+    updateProgress();
+    updateSimLabels();
+    drawExGraph();
+    renderQuiz();
+    timerInterval = setInterval(tickTimer, 1000);
+  }
+
+  function tickTimer() {
+    if (totalSeconds <= 0) {
+      clearInterval(timerInterval);
+      if (!quizFinished) finishQuiz(true);
+      return;
+    }
+    totalSeconds--;
+    elapsedSeconds++;
+    const m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+    const s = (totalSeconds % 60).toString().padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = m + ':' + s;
+    const tb = document.getElementById('timerBox');
+    if (totalSeconds <= 300) tb.className = 'timer-box danger';
+    else if (totalSeconds <= 600) tb.className = 'timer-box warning';
+  }
+
+  function goStage(num) {
+    if (num === 6 && !quizFinished) {
+      alert('Спершу завершіть підсумковий тест на Етапі 5.');
+      return;
+    }
+    currentStage = num;
+    document.querySelectorAll('.stage').forEach(el => el.classList.remove('active'));
+    document.getElementById('stage-' + num).classList.add('active');
+    document.querySelectorAll('.stage-pill').forEach((p, idx) => {
+      p.classList.remove('active');
+      if (idx + 1 < num) p.classList.add('done');
+      if (idx + 1 === num) p.classList.add('active');
+    });
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function updateProgress() {
+    document.getElementById('progressFill').style.width = ((currentStage / 6) * 100) + '%';
+  }
+
+  // Simulator
+  let animId = null;
+  let simTime = 0;
+
+  function getSimParams() {
+    const v1 = parseFloat(document.getElementById('simV1').value);
+    const t1 = parseFloat(document.getElementById('simT1').value);
+    const v2 = parseFloat(document.getElementById('simV2').value);
+    const t2 = parseFloat(document.getElementById('simT2').value);
+    const l1 = v1 * t1;
+    const l2 = v2 * t2;
+    const lTot = l1 + l2;
+    const tTot = t1 + t2;
+    const vAvg = lTot / tTot;
+    return { v1, t1, v2, t2, l1, l2, lTot, tTot, vAvg };
+  }
+
+  function updateSimLabels() {
+    const p = getSimParams();
+    document.getElementById('lblV1').textContent = p.v1;
+    document.getElementById('lblT1').textContent = p.t1;
+    document.getElementById('lblV2').textContent = p.v2;
+    document.getElementById('lblT2').textContent = p.t2;
+    document.getElementById('simL').textContent = p.lTot.toFixed(1) + ' м';
+    document.getElementById('simT').textContent = p.tTot.toFixed(1) + ' с';
+    document.getElementById('simVavg').textContent = p.vAvg.toFixed(2) + ' м/с';
+    resetSimAnim();
+  }
+
+  function drawSimFrame(tNow) {
+    const p = getSimParams();
+    const t = Math.min(tNow, p.tTot);
+    const posA = p.vAvg * t;
+    const posB = t <= p.t1 ? p.v1 * t : p.l1 + p.v2 * (t - p.t1);
+
+    // Track
+    const tc = document.getElementById('trackCanvas');
+    const tctx = tc.getContext('2d');
+    const tw = tc.width, th = tc.height;
+    tctx.clearRect(0, 0, tw, th);
+    const pad = 50;
+    const maxL = Math.max(p.lTot, 1);
+    const mapX = l => pad + (l / maxL) * (tw - 2 * pad);
+
+    tctx.strokeStyle = '#cbd5e1'; tctx.lineWidth = 4;
+    tctx.beginPath(); tctx.moveTo(pad, 40); tctx.lineTo(tw - pad, 40); tctx.stroke();
+    tctx.beginPath(); tctx.moveTo(pad, 85); tctx.lineTo(tw - pad, 85); tctx.stroke();
+
+    // Body A
+    tctx.fillStyle = '#2563eb';
+    tctx.beginPath(); tctx.arc(mapX(posA), 40, 12, 0, Math.PI * 2); tctx.fill();
+    tctx.fillStyle = '#0f172a'; tctx.font = 'bold 12px sans-serif';
+    tctx.fillText('Тіло А (рівномірний)', 12, 22);
+
+    // Body B
+    tctx.fillStyle = '#0d9488';
+    tctx.beginPath(); tctx.arc(mapX(posB), 85, 12, 0, Math.PI * 2); tctx.fill();
+    tctx.fillStyle = '#0f172a';
+    tctx.fillText('Тіло Б (нерівномірний)', 12, 68);
+
+    // Graph l(t)
+    const gc = document.getElementById('graphCanvas');
+    const gctx = gc.getContext('2d');
+    const gw = gc.width, gh = gc.height;
+    gctx.clearRect(0, 0, gw, gh);
+    const gpad = 45;
+    const gMapX = tv => gpad + (tv / p.tTot) * (gw - 2 * gpad);
+    const gMapY = lv => gh - gpad - (lv / maxL) * (gh - 2 * gpad);
+
+    // Axes
+    gctx.strokeStyle = '#64748b'; gctx.lineWidth = 2;
+    gctx.beginPath(); gctx.moveTo(gpad, gpad/2); gctx.lineTo(gpad, gh - gpad); gctx.lineTo(gw - gpad/2, gh - gpad); gctx.stroke();
+    gctx.fillStyle = '#334155'; gctx.font = '12px sans-serif';
+    gctx.fillText('l (м)', gpad - 12, gpad/2 - 6);
+    gctx.fillText('t (с)', gw - gpad/2 - 18, gh - gpad + 20);
+    gctx.fillText('t = ' + t.toFixed(1) + ' с', gw - 110, 22);
+
+    // Line A (uniform)
+    gctx.strokeStyle = '#2563eb'; gctx.lineWidth = 3;
+    gctx.beginPath(); gctx.moveTo(gMapX(0), gMapY(0)); gctx.lineTo(gMapX(t), gMapY(posA)); gctx.stroke();
+
+    // Line B (non-uniform)
+    gctx.strokeStyle = '#0d9488'; gctx.lineWidth = 3;
+    gctx.beginPath(); gctx.moveTo(gMapX(0), gMapY(0));
+    if (t <= p.t1) {
+      gctx.lineTo(gMapX(t), gMapY(posB));
+    } else {
+      gctx.lineTo(gMapX(p.t1), gMapY(p.l1));
+      gctx.lineTo(gMapX(t), gMapY(posB));
+    }
+    gctx.stroke();
+  }
+
+  function startSimAnim() {
+    if (animId) cancelAnimationFrame(animId);
+    const p = getSimParams();
+    let last = performance.now();
+    simTime = 0;
+    function step(now) {
+      const dt = (now - last) / 1000;
+      last = now;
+      simTime += dt;
+      drawSimFrame(simTime);
+      if (simTime < p.tTot) animId = requestAnimationFrame(step);
+    }
+    animId = requestAnimationFrame(step);
+  }
+
+  function resetSimAnim() {
+    if (animId) cancelAnimationFrame(animId);
+    simTime = getSimParams().tTot;
+    drawSimFrame(simTime);
+  }
+
+  // Ex 3 Graph
+  function drawExGraph() {
+    const c = document.getElementById('exGraphCanvas');
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height, pad = 45;
+    ctx.clearRect(0, 0, w, h);
+    const mapX = t => pad + (t / 4) * (w - 2 * pad);
+    const mapY = l => h - pad - (l / 12) * (h - 2 * pad);
+
+    // Grid
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    for (let t = 0; t <= 4; t++) {
+      ctx.beginPath(); ctx.moveTo(mapX(t), pad/2); ctx.lineTo(mapX(t), h - pad); ctx.stroke();
+      ctx.fillStyle = '#475569'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(t, mapX(t), h - pad + 18);
+    }
+    for (let l = 0; l <= 12; l += 4) {
+      ctx.beginPath(); ctx.moveTo(pad, mapY(l)); ctx.lineTo(w - pad/2, mapY(l)); ctx.stroke();
+      ctx.fillStyle = '#475569'; ctx.textAlign = 'right';
+      ctx.fillText(l, pad - 10, mapY(l) + 4);
+    }
+    // Axes
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pad, pad/2); ctx.lineTo(pad, h - pad); ctx.lineTo(w - pad/2, h - pad); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left'; ctx.fillText('l, км', pad + 6, pad/2 + 8);
+    ctx.textAlign = 'right'; ctx.fillText('t, год', w - pad/2, h - pad + 34);
+
+    // Curve: (0,0)->(1,4)->(2,4)->(4,12)
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(mapX(0), mapY(0));
+    ctx.lineTo(mapX(1), mapY(4));
+    ctx.lineTo(mapX(2), mapY(4));
+    ctx.lineTo(mapX(4), mapY(12));
+    ctx.stroke();
+
+    [[0,0],[1,4],[2,4],[4,12]].forEach(([t,l]) => {
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(mapX(t), mapY(l), 5, 0, Math.PI*2); ctx.fill();
+    });
+  }
+
+  // Exercise checks
+  function checkEx1() {
+    const ans = ['u','n','n','u','u'];
+    let ok = 0;
+    for (let i = 1; i <= 5; i++) if (document.getElementById('cl' + i).value === ans[i-1]) ok++;
+    const fb = document.getElementById('fbEx1');
+    if (ok === 5) { fb.className = 'feedback ok'; fb.textContent = '✅ Відмінно! Усі 5 прикладів класифіковано правильно.'; }
+    else { fb.className = 'feedback err'; fb.textContent = `Правильно: ${ok} із 5. Подумайте, де швидкість постійна, а де змінюється.`; }
+  }
+  function checkEx2() {
+    const c1 = parseFloat(document.getElementById('cv1').value);
+    const c2 = parseFloat(document.getElementById('cv2').value);
+    const c3 = parseFloat(document.getElementById('cv3').value);
+    const fb = document.getElementById('fbEx2');
+    if (c1 === 10 && c2 === 54 && Math.abs(c3 - 0.5) < 0.01) {
+      fb.className = 'feedback ok'; fb.textContent = '✅ Усе правильно! (36÷3,6=10 м/с; 15×3,6=54 км/год; 30÷60=0,5 год).';
+    } else {
+      fb.className = 'feedback err'; fb.textContent = '❌ Перевірте обчислення: км/год → м/с ділимо на 3,6; м/с → км/год множимо на 3,6.';
+    }
+  }
+  function checkEx3() {
+    const g1 = parseFloat(document.getElementById('gr1').value);
+    const g2 = parseFloat(document.getElementById('gr2').value);
+    const g3 = parseFloat(document.getElementById('gr3').value);
+    const fb = document.getElementById('fbEx3');
+    if (g1 === 1 && g2 === 12 && g3 === 3) {
+      fb.className = 'feedback ok'; fb.textContent = '✅ Супер! Зупинка 1 год (від 1 до 2 год), шлях 12 км, v_сер = 12/4 = 3 км/год.';
+    } else {
+      fb.className = 'feedback err'; fb.textContent = '❌ Підказка: горизонтальна ділянка триває від t=1 до t=2 год; кінцева точка — l=12 км.';
+    }
+  }
+
+  // Quiz
+  const quizData = [
+    {
+      id: 'q1', type: 'mcq', topic: 'Рівномірний рух',
+      text: '1. Яке твердження найточніше описує рівномірний прямолінійний рух?',
+      options: ['Тіло за будь-які рівні інтервали часу проходить рівні шляхи', 'Швидкість тіла постійно зростає', 'Траєкторія руху є кривою лінією', 'Тіло завжди рухається з зупинками'],
+      answer: 'Тіло за будь-які рівні інтервали часу проходить рівні шляхи',
+      explain: 'За означенням, під час рівномірного руху швидкість не змінюється, тому за рівні проміжки часу долаються рівні шляхи.'
+    },
+    {
+      id: 'q2', type: 'mcq', topic: 'Відносність руху',
+      text: '2. Пасажир сидить у поїзді, який їде повз перон. Відносно якого тіла пасажир перебуває в стані спокою?',
+      options: ['Відносно вагона поїзда', 'Відносно перону', 'Відносно дерев уздовж колії', 'Відносно ліхтарного стовпа'],
+      answer: 'Відносно вагона поїзда',
+      explain: 'Положення пасажира не змінюється відносно вагона, тому відносно нього він не рухається.'
+    },
+    {
+      id: 'q3', type: 'mcq', topic: 'Графіки руху l(t)',
+      text: '3. Що означає горизонтальна ділянка на графіку шляху l(t)?',
+      options: ['Тіло зупинилося (v = 0)', 'Тіло рухається дуже швидко', 'Тіло повертається назад', 'Швидкість тіла зростає'],
+      answer: 'Тіло зупинилося (v = 0)',
+      explain: 'Якщо час іде, а шлях l не змінюється, тіло не рухається.'
+    },
+    {
+      id: 'q4', type: 'mcq', topic: 'Графіки швидкості v(t)',
+      text: '4. Як знайти пройдений шлях за графіком швидкості v(t)?',
+      options: ['Обчислити площу фігури під графіком', 'Визначити висоту графіка в кінці руху', 'Поділити кінцеву швидкість на час', 'Виміряти кут нахилу лінійкою'],
+      answer: 'Обчислити площу фігури під графіком',
+      explain: 'Для прямокутної ділянки l = v · t, що чисельно дорівнює площі прямокутника під графіком v(t).'
+    },
+    {
+      id: 'q5', type: 'mcq', topic: 'Середня швидкість',
+      text: '5. За якою формулою обчислюється середня швидкість нерівномірного руху?',
+      options: ['v_сер = (l₁ + l₂) / (t₁ + t₂)', 'v_сер = (v₁ + v₂) / 2 для будь-якого руху', 'v_сер = l₁ · t₁', 'v_сер = (t₁ + t₂) / (l₁ + l₂)'],
+      answer: 'v_сер = (l₁ + l₂) / (t₁ + t₂)',
+      explain: 'Загальна формула середньої швидкості — це відношення всього пройденого шляху до всього витраченого часу.'
+    },
+    {
+      id: 'q6', type: 'num', topic: 'Переведення одиниць',
+      text: '6. Переведіть швидкість 72 км/год у м/с (введіть лише число):',
+      answer: 20, tol: 0.1,
+      explain: '72 ÷ 3,6 = 20 м/с.'
+    },
+    {
+      id: 'q7', type: 'num', topic: 'Задачі на рівномірний рух',
+      text: '7. Автомобіль рухається рівномірно зі швидкістю 15 м/с. Який шлях (у метрах) він подолає за 10 с?',
+      answer: 150, tol: 0.5,
+      explain: 'l = v · t = 15 · 10 = 150 м.'
+    },
+    {
+      id: 'q8', type: 'num', topic: 'Задачі на середню швидкість',
+      text: '8. Перші 2 год велосипедист їхав зі швидкістю 10 км/год, а наступні 2 год — зі швидкістю 20 км/год. Знайдіть середню швидкість (у км/год):',
+      answer: 15, tol: 0.2,
+      explain: 'l_заг = 20 + 40 = 60 км, t_заг = 4 год, v_сер = 60 / 4 = 15 км/год.'
+    }
+  ];
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function renderQuiz() {
+    const box = document.getElementById('quizContainer');
+    box.innerHTML = '';
+    quizData.forEach(q => {
+      const div = document.createElement('div');
+      div.className = 'quiz-q';
+      let html = `<p>${q.text}</p>`;
+      if (q.type === 'mcq') {
+        shuffle(q.options).forEach(opt => {
+          html += `<label class="quiz-option"><input type="radio" name="${q.id}" value="${opt}"> <span>${opt}</span></label>`;
+        });
+      } else {
+        html += `<input type="number" step="0.1" id="${q.id}_num" class="ex-input" placeholder="Число">`;
+      }
+      div.innerHTML = html;
+      box.appendChild(div);
+    });
+  }
+
+  function finishQuiz(auto = false) {
+    if (quizFinished) return;
+    quizFinished = true;
+    clearInterval(timerInterval);
+
+    let correct = 0;
+    const wrongTopics = [];
+    const reviewBox = document.getElementById('reviewContainer');
+    reviewBox.innerHTML = '';
+
+    quizData.forEach(q => {
+      let isOk = false, userAns = '—';
+      if (q.type === 'mcq') {
+        const sel = document.querySelector(`input[name="${q.id}"]:checked`);
+        if (sel) { userAns = sel.value; isOk = sel.value === q.answer; }
+      } else {
+        const val = parseFloat(document.getElementById(q.id + '_num').value);
+        if (!isNaN(val)) { userAns = val; isOk = Math.abs(val - q.answer) <= q.tol; }
+      }
+      if (isOk) correct++;
+      else wrongTopics.push(q.topic);
+
+      const item = document.createElement('div');
+      item.className = 'review-item' + (isOk ? ' ok' : '');
+      item.innerHTML = `<strong>${isOk ? '✅' : '❌'} ${q.text}</strong><br>
+        Ваша відповідь: <em>${userAns}</em> | Правильна: <strong>${q.answer}</strong><br>
+        <span style="color:#334155;">Пояснення: ${q.explain}</span>`;
+      reviewBox.appendChild(item);
+    });
+
+    const grade = Math.round((correct / quizData.length) * 12);
+    const mm = Math.floor(elapsedSeconds / 60);
+    const ss = elapsedSeconds % 60;
+    const name = document.getElementById('studentName').value.trim();
+    const cls = document.getElementById('studentClass').value.trim();
+
+    document.getElementById('reportHeader').innerHTML = `<strong>Учень:</strong> ${name} &nbsp;|&nbsp; <strong>Клас:</strong> ${cls} &nbsp;|&nbsp; <strong>Дата:</strong> ${new Date().toLocaleDateString('uk-UA')}` + (auto ? ' <span style="color:#dc2626;">(Час вичерпано автоматично)</span>' : '');
+    document.getElementById('repGrade').textContent = grade + ' / 12';
+    document.getElementById('repCorrect').textContent = correct + ' / ' + quizData.length;
+    document.getElementById('repTime').textContent = `${mm} хв ${ss} с`;
+    document.getElementById('repViolations').textContent = violations;
+
+    const repTopics = document.getElementById('repTopics');
+    if (wrongTopics.length === 0) {
+      repTopics.innerHTML = '<strong>🎉 Відмінно!</strong> Ви бездоганно узагальнили тему «Механічний прямолінійний рівномірний та нерівномірний рух»!';
+    } else {
+      repTopics.innerHTML = '<strong>📌 Рекомендовано повторити:</strong> ' + [...new Set(wrongTopics)].join(', ') + '.';
+    }
+    goStage(6);
+  }
+</script>
+</body>
+</html>
